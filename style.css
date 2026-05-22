@@ -1,0 +1,1446 @@
+/* ==========================================
+   ESTILOS GENERALES Y VARIABLES (JRPG RETRO)
+   ========================================== */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;700&display=swap');
+
+:root {
+  --primary-blue: #0b1435;
+  --bg-dark: #050816;
+  --border-gold: #c5a85c;
+  --border-gold-glow: rgba(197, 168, 92, 0.4);
+  --text-white: #ffffff;
+  --text-gold: #f3d47d;
+  --text-gray: #a0a6b7;
+  --glass-bg: rgba(11, 20, 53, 0.65);
+  --glass-border: rgba(197, 168, 92, 0.35);
+  --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.7);
+  
+  --hp-color: #2ed573;
+  --mp-color: #1e90ff;
+  --xp-color: #ffa502;
+  --atb-color: #ffd32a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-white);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+/* Filtro CRT y Scanlines */
+.crt-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  background-size: 100% 4px, 6px 100%;
+  z-index: 999;
+  pointer-events: none;
+  opacity: 0.15;
+}
+
+#game-container {
+  width: 1024px;
+  height: 640px;
+  background-color: #000;
+  border: 4px double var(--border-gold);
+  border-radius: 8px;
+  box-shadow: 0 0 30px var(--border-gold-glow), var(--shadow);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Forzar renderizado pixelado para mantener la estética 16-bit nítida */
+canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ==========================================
+   PANTALLAS JUEGO (PANTALLA DE INICIO, ETC.)
+   ========================================== */
+.screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  background-size: cover;
+  background-position: center;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* Pantalla de Inicio (Title Screen) */
+#title-screen {
+  background-image: linear-gradient(rgba(5, 8, 22, 0.8), rgba(5, 8, 22, 0.95)), url('assets/aethoria_title_screen.png');
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.title-logo {
+  margin-bottom: 40px;
+  animation: logo-float 4s ease-in-out infinite;
+}
+
+.title-logo h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 32px;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(197, 168, 92, 0.8), 4px 4px 0px #0b1435;
+  letter-spacing: 2px;
+}
+
+.title-logo p {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--text-gold);
+  margin-top: 15px;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0px #000;
+}
+
+/* Cristales flotantes de la pantalla de inicio */
+.crystals-container {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 45px;
+}
+
+.crystal-element {
+  font-size: 24px;
+  filter: drop-shadow(0 0 8px currentColor);
+  animation: crystal-bob 2.5s ease-in-out infinite;
+}
+
+.crystal-element:nth-child(1) { color: #54a0ff; animation-delay: 0s; }
+.crystal-element:nth-child(2) { color: #ff6b6b; animation-delay: 0.5s; }
+.crystal-element:nth-child(3) { color: #1dd1a1; animation-delay: 1s; }
+.crystal-element:nth-child(4) { color: #feca57; animation-delay: 1.5s; }
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 250px;
+}
+
+/* Botón Clásico de Menú JRPG */
+.btn-jrpg {
+  background: var(--glass-bg);
+  border: 2px solid var(--border-gold);
+  border-radius: 4px;
+  color: var(--text-white);
+  padding: 12px 20px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-jrpg:hover {
+  background: rgba(197, 168, 92, 0.2);
+  border-color: #fff;
+  box-shadow: 0 0 12px rgba(197, 168, 92, 0.4);
+  transform: translateX(5px);
+}
+
+.btn-jrpg::before {
+  content: '▶';
+  margin-right: 10px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.btn-jrpg:hover::before {
+  opacity: 1;
+  color: var(--text-gold);
+}
+
+/* Botones especiales del control virtual */
+.btn-ctrl {
+  background: var(--glass-bg);
+  border: 1px solid var(--border-gold);
+  font-family: monospace;
+  font-size: 14px;
+  color: #fff;
+}
+
+.btn-ctrl:active {
+  background: var(--border-gold);
+  color: #000;
+  box-shadow: 0 0 8px var(--border-gold);
+}
+
+/* ==========================================
+   CREACIÓN DE PERSONAJE
+   ========================================== */
+#character-creation {
+  background: linear-gradient(rgba(5, 8, 22, 0.95), rgba(5, 8, 22, 0.98));
+  padding: 30px;
+  align-items: center;
+}
+
+.creation-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--text-gold);
+  margin-bottom: 25px;
+}
+
+.creation-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 30px;
+  width: 100%;
+  flex-grow: 1;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--text-gray);
+  display: block;
+  margin-bottom: 10px;
+}
+
+.input-container-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.form-group input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--border-gold);
+  border-radius: 4px;
+  padding: 12px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  font-family: 'Outfit', sans-serif;
+}
+
+.input-container-row input {
+  width: 0;
+  flex-grow: 1;
+}
+
+.form-group input:focus {
+  border-color: #fff;
+  box-shadow: 0 0 8px var(--border-gold-glow);
+}
+
+.btn-suggest {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-suggest::before {
+  display: none !important;
+}
+
+.btn-suggest:hover {
+  transform: scale(1.08) !important;
+}
+
+.class-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.class-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(197, 168, 92, 0.3);
+  border-radius: 4px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.class-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(197, 168, 92, 0.7);
+}
+
+.class-card.selected {
+  background: rgba(197, 168, 92, 0.15);
+  border-color: var(--border-gold);
+  box-shadow: 0 0 10px rgba(197, 168, 92, 0.25);
+}
+
+.class-card .class-icon {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.class-card .class-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+/* Panel de Vista Previa de la Clase */
+.preview-panel {
+  background: var(--glass-bg);
+  border: 2px solid var(--border-gold);
+  border-radius: 6px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid rgba(197, 168, 92, 0.2);
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+}
+
+.preview-sprite-container {
+  width: 60px;
+  height: 60px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-gold);
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.preview-title h2 {
+  font-size: 18px;
+  color: var(--text-gold);
+}
+
+.preview-title p {
+  font-size: 12px;
+  color: var(--text-gray);
+  font-style: italic;
+}
+
+.preview-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  flex-grow: 1;
+}
+
+.preview-stats h3, .preview-skills h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--text-gray);
+  margin-bottom: 10px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+
+.skill-list-item {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.skill-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skill-list-item .skill-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+.skill-list-item .skill-type {
+  font-size: 8px;
+  padding: 2px 4px;
+  border-radius: 2px;
+  background: #333;
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+}
+
+.skill-list-item .skill-type.active { background: #3b82f6; }
+.skill-list-item .skill-type.passive { background: #10b981; }
+
+.skill-desc {
+  font-size: 11px;
+  color: var(--text-gray);
+  line-height: 1.35;
+  padding-left: 2px;
+}
+
+#preview-skills-list {
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+/* Scrollbar retro JRPG para la lista de habilidades */
+#preview-skills-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+#preview-skills-list::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+
+#preview-skills-list::-webkit-scrollbar-thumb {
+  background: var(--border-gold);
+  border-radius: 3px;
+}
+
+#preview-skills-list::-webkit-scrollbar-thumb:hover {
+  background: #ffe6a3;
+}
+
+.creation-footer {
+  margin-top: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+#btn-confirm-character {
+  margin-left: auto;
+}
+
+/* ==========================================
+   PANTALLA DE AVENTURA Y MUNDO ABIERTO
+   ========================================== */
+#adventure-screen {
+  background-color: var(--bg-dark);
+}
+
+.adventure-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  height: 100%;
+}
+
+/* Panel Lateral de Estado */
+.side-panel {
+  background: rgba(8, 14, 37, 0.95);
+  border-right: 2px solid var(--border-gold);
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.side-panel-header {
+  border-bottom: 1px solid rgba(197, 168, 92, 0.2);
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.hero-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-avatar {
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--border-gold);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-summary h3 {
+  font-size: 14px;
+  color: var(--text-gold);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  margin-bottom: 4px;
+}
+
+.hero-summary p {
+  font-size: 11px;
+  color: var(--text-gray);
+}
+
+.bar-container {
+  margin-bottom: 12px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-gray);
+  margin-bottom: 4px;
+}
+
+.bar-bg {
+  width: 100%;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #333;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.bar-fill.hp { background-color: var(--hp-color); box-shadow: 0 0 6px var(--hp-color); }
+.bar-fill.mp { background-color: var(--mp-color); box-shadow: 0 0 6px var(--mp-color); }
+.bar-fill.xp { background-color: var(--xp-color); box-shadow: 0 0 6px var(--xp-color); }
+
+.party-stats {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(197, 168, 92, 0.1);
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 15px;
+}
+
+.party-stats h4 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-gold);
+  margin-bottom: 8px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.moral-alignment-container {
+  margin-top: auto;
+  border-top: 1px solid rgba(197, 168, 92, 0.2);
+  padding-top: 15px;
+}
+
+.alignment-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-gold);
+  margin-bottom: 10px;
+}
+
+.alignment-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alignment-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.alignment-row span {
+  width: 70px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+}
+
+.alignment-bar-bg {
+  flex-grow: 1;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.alignment-bar-fill {
+  height: 100%;
+  width: 0;
+  transition: width 0.3s ease;
+}
+
+.alignment-bar-fill.light { background-color: #feca57; }
+.alignment-bar-fill.balance { background-color: #54a0ff; }
+.alignment-bar-fill.shadow { background-color: #5f27cd; }
+
+/* Contenido Principal de Aventura */
+.main-adventure {
+  display: grid;
+  grid-template-rows: 50% 1fr;
+  height: 95%;
+  padding: 10px;
+}
+
+/* Consola Narrativa Clásica */
+.narrative-console {
+  background: var(--primary-blue);
+  border-bottom: 2px solid var(--border-gold);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  width: 680px;
+  overflow: hidden;
+}
+
+.narrative-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-white);
+  flex-grow: 1;
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+
+.dialog-indicator {
+  position: absolute;
+  bottom: 15px;
+  right: 20px;
+  font-size: 12px;
+  animation: pulse-arrow 1s infinite alternate;
+  color: var(--text-gold);
+  cursor: pointer;
+}
+
+.decision-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-decision {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-gold);
+  border-radius: 4px;
+  color: var(--text-white);
+  padding: 10px 15px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-decision:hover {
+  background: rgba(197, 168, 92, 0.2);
+  border-color: #fff;
+  padding-left: 20px;
+}
+
+/* Mapa Interactivo */
+.map-container {
+  position: absolute;
+  top: 120px;
+  left: 350px;
+  right: 0;
+  bottom: 0;
+  background: #02040c;
+  overflow: hidden;
+  border-radius: 0 0 4px 0;
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+}
+
+.map-header {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--text-gold);
+  margin-bottom: 15px;
+}
+
+/* ==========================================
+   PANTALLA DE COMBATE (BATTLE ARENA)
+   ========================================== */
+#combat-screen {
+  background: linear-gradient(to bottom, #050b1a, #0b1435);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.battle-arena {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-grow: 1;
+  position: relative;
+  margin-bottom: 20px;
+  border: 1px solid rgba(197, 168, 92, 0.1);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 20px;
+}
+
+.battle-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 150px;
+  align-items: center;
+}
+
+/* Estilo de los Personajes en Combate */
+.combatant-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+#hero-battle-side .combatant-wrapper {
+  flex-direction: column-reverse;
+}
+
+.combatant-sprite-container {
+  width: 96px;
+  height: 96px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid var(--border-gold);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.combatant-info {
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(197, 168, 92, 0.2);
+  border-radius: 4px;
+  padding: 8px;
+  width: 150px;
+  text-align: center;
+}
+
+.combatant-info h4 {
+  color: var(--text-white);
+  margin-bottom: 5px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.combatant-info p {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-gray);
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+/* Tabla de Combate ASCII y Logs */
+.battle-center {
+  flex-grow: 1;
+  margin: 0 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ascii-battle-status {
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border-gold);
+  border-radius: 4px;
+  padding: 10px;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: #a3e635;
+  white-space: pre;
+  overflow: auto;
+  line-height: 1.25;
+  height: 140px;
+  margin-bottom: 10px;
+}
+
+.battle-logs-console {
+  background: rgba(5, 8, 22, 0.9);
+  border: 1px solid rgba(197, 168, 92, 0.3);
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 11px;
+  color: var(--text-gray);
+  height: 120px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.battle-logs-console .log-entry {
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  padding-bottom: 4px;
+  line-height: 1.4;
+}
+
+.battle-logs-console .log-entry.damage { color: #f87171; }
+.battle-logs-console .log-entry.heal { color: #4ade80; }
+.battle-logs-console .log-entry.buff { color: #60a5fa; }
+.battle-logs-console .log-entry.turn-header { color: var(--text-gold); font-weight: bold; }
+
+/* Panel de Comandos de Combate JRPG */
+.combat-hud-panel {
+  background: var(--glass-bg);
+  border: 2px solid var(--border-gold);
+  border-radius: 6px;
+  height: 150px;
+  display: grid;
+  grid-template-columns: 220px 1fr 200px;
+  padding: 15px;
+  gap: 15px;
+}
+
+.combat-command-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  align-content: start;
+}
+
+.combat-command-menu h4 {
+  grid-column: span 2;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-gold);
+  margin-bottom: 4px;
+}
+
+.btn-command {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(197, 168, 92, 0.4);
+  border-radius: 3px;
+  color: #fff;
+  padding: 6px 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.btn-command:hover:not(:disabled) {
+  background: var(--border-gold);
+  color: #000;
+  border-color: #fff;
+}
+
+.btn-command:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sub-menu-panel {
+  border-left: 1px solid rgba(197, 168, 92, 0.2);
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.sub-menu-panel h4 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-gold);
+  margin-bottom: 4px;
+}
+
+.skills-grid, .items-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.combat-atb-status {
+  border-left: 1px solid rgba(197, 168, 92, 0.2);
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Daño Emergente (Damage Popups) */
+.damage-popup {
+  position: absolute;
+  color: #ff3838;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  font-weight: bold;
+  pointer-events: none;
+  animation: float-damage 0.8s ease-out forwards;
+  z-index: 100;
+  text-shadow: 2px 2px 0px #000;
+}
+
+.damage-popup.heal {
+  color: #2ed573;
+}
+
+/* ==========================================
+   PANTALLA DE PROGRESIÓN (LEVEL UP MODAL)
+   ========================================== */
+.level-up-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 8, 22, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 500;
+}
+
+.level-up-box {
+  background: var(--primary-blue);
+  border: 3px double var(--border-gold);
+  border-radius: 8px;
+  padding: 30px;
+  width: 450px;
+  text-align: center;
+  box-shadow: 0 0 25px var(--border-gold-glow);
+  animation: logo-float 5s ease-in-out infinite;
+}
+
+.level-up-box h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  color: var(--text-gold);
+  margin-bottom: 15px;
+}
+
+.level-up-box p {
+  font-size: 14px;
+  color: var(--text-white);
+  margin-bottom: 25px;
+}
+
+.level-up-stats-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.btn-stat-choice {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--border-gold);
+  border-radius: 4px;
+  color: var(--text-white);
+  padding: 10px 15px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.btn-stat-choice:hover {
+  background: rgba(197, 168, 92, 0.2);
+  border-color: #fff;
+}
+
+/* ==========================================
+   PANTALLA DE FIN DE JUEGO (GAME OVER / ENDING)
+   ========================================== */
+#ending-screen {
+  background: #000;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.ending-content {
+  max-width: 600px;
+  animation: logo-float 6s ease-in-out infinite;
+}
+
+.ending-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  color: var(--text-gold);
+  margin-bottom: 30px;
+  text-shadow: 0 0 10px var(--border-gold-glow);
+}
+
+.ending-text {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-gray);
+  margin-bottom: 40px;
+}
+
+/* ==========================================
+   ANIMACIONES CLAVE (KEYFRAMES)
+   ========================================== */
+@keyframes logo-float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes crystal-bob {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(15deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+@keyframes pulse-arrow {
+  0% { transform: translateY(0px); opacity: 0.5; }
+  100% { transform: translateY(5px); opacity: 1; }
+}
+
+@keyframes float-damage {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  20% { transform: translateY(-20px) scale(1.2); opacity: 1; }
+  80% { transform: translateY(-40px) scale(1); opacity: 1; }
+  100% { transform: translateY(-60px) scale(0.8); opacity: 0; }
+}
+
+/* Estilos para el uso de ítems en el HUD */
+.inventory-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+}
+
+.btn-use-item {
+  background: rgba(197, 168, 92, 0.1);
+  border: 1px solid var(--border-gold);
+  border-radius: 3px;
+  color: var(--text-gold);
+  padding: 2px 6px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.btn-use-item:hover:not(:disabled) {
+  background: rgba(197, 168, 92, 0.3);
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 5px var(--border-gold-glow);
+}
+
+.btn-use-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: var(--text-gray);
+  color: var(--text-gray);
+}
+
+/* ==========================================
+   PANTALLA DE SELECCIÓN DE PERSONAJE
+   ========================================== */
+#character-selection {
+  background: radial-gradient(circle, #0c152b 0%, #030611 100%);
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px 20px;
+  overflow-y: auto;
+}
+
+.selection-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  color: var(--text-gold);
+  text-shadow: 0 0 10px rgba(197, 168, 92, 0.5);
+  margin-bottom: 20px;
+  text-align: center;
+  letter-spacing: 2px;
+  animation: logo-float 4s ease-in-out infinite;
+}
+
+.selection-content {
+  flex-grow: 1;
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 15px 0;
+}
+
+.character-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+/* Scrollbar retro JRPG para la lista de personajes */
+.character-grid::-webkit-scrollbar {
+  width: 6px;
+}
+.character-grid::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+.character-grid::-webkit-scrollbar-thumb {
+  background: var(--border-gold);
+  border-radius: 3px;
+}
+.character-grid::-webkit-scrollbar-thumb:hover {
+  background: #ffe6a3;
+}
+
+.character-card {
+  background: var(--glass-bg);
+  border: 2px solid rgba(197, 168, 92, 0.4);
+  border-radius: 6px;
+  padding: 15px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.character-card:hover {
+  border-color: #fff;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(197, 168, 92, 0.25);
+  background: rgba(197, 168, 92, 0.08);
+}
+
+.character-card.selected {
+  border-color: var(--border-gold);
+  background: rgba(197, 168, 92, 0.15);
+  box-shadow: 0 0 15px var(--border-gold-glow);
+}
+
+.character-card.selected::before {
+  content: '▶';
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  color: var(--text-gold);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  animation: pulse-arrow 0.6s infinite alternate;
+}
+
+.character-card-sprite {
+  width: 64px;
+  height: 64px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(197, 168, 92, 0.2);
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.character-card-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--text-white);
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.character-card-class {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-gold);
+  margin-bottom: 4px;
+}
+
+.character-card-level {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-gray);
+  margin-bottom: 12px;
+}
+
+.character-card-stats {
+  width: 100%;
+  border-top: 1px solid rgba(197, 168, 92, 0.15);
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.character-card-stat {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-gray);
+}
+
+.character-card-stat span:first-child {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 5.5px;
+}
+
+.character-card-stat span:last-child {
+  color: #fff;
+  font-weight: bold;
+}
+
+.selection-footer {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+.selection-footer .btn-jrpg {
+  flex: 1;
+  max-width: 200px;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Botón de eliminación en la tarjeta de personaje */
+.btn-delete-char {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 2px solid #ff6b6b;
+  border-radius: 4px;
+  color: #ff6b6b;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  transition: all 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.btn-delete-char:hover {
+  background: #ff6b6b;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 107, 107, 0.6);
+  transform: scale(1.1);
+}
+
+/* Estilo deshabilitado para botones JRPG */
+.btn-jrpg:disabled, 
+.btn-jrpg.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: #555 !important;
+  color: #888 !important;
+  background: rgba(85, 85, 85, 0.1) !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+.btn-jrpg:disabled::before, 
+.btn-jrpg.disabled::before {
+  display: none !important;
+}
+
+/* Tarjeta de personaje vacía y deshabilitada */
+.character-card.empty {
+  border: 2px dashed rgba(197, 168, 92, 0.25);
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: none;
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.55;
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.character-card.empty:hover {
+  transform: none !important;
+  border-color: rgba(197, 168, 92, 0.25) !important;
+  box-shadow: none !important;
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+.character-card-empty-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.empty-slot-icon {
+  font-size: 28px;
+  filter: grayscale(100%) opacity(0.6);
+  animation: pulse-icon 2s infinite ease-in-out;
+}
+
+.empty-slot-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--text-gray);
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+@keyframes pulse-icon {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.8;
+  }
+}
+
+/* Botón JRPG peligro/peligroso (danger) */
+.btn-jrpg.danger {
+  border-color: #ff6b6b !important;
+  background: rgba(255, 107, 107, 0.15) !important;
+  color: #ff6b6b !important;
+}
+
+.btn-jrpg.danger:hover {
+  background: #ff6b6b !important;
+  color: #fff !important;
+  box-shadow: 0 0 12px rgba(255, 107, 107, 0.6) !important;
+  border-color: #fff !important;
+}
+
+.btn-jrpg.danger:hover::before {
+  color: #fff !important;
+}
+
+/* Estilos para el Alert JRPG de la Esquina Superior Derecha */
+#jrpg-alert-modal {
+  background: transparent !important;
+  pointer-events: auto;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 20px;
+  box-sizing: border-box;
+  z-index: 2000;
+}
+
+#jrpg-alert-box {
+  width: 320px;
+  max-width: 320px;
+  padding: 15px 20px;
+  margin-top: 10px;
+  margin-right: 10px;
+  animation: none;
+  text-align: left;
+}
+
+#jrpg-alert-box h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--text-gold);
+  margin-top: 0;
+  margin-bottom: 10px;
+  text-align: left;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+#jrpg-alert-box p {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--text-white);
+  margin-top: 0;
+  margin-bottom: 15px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: pre-line;
+}
+
+#jrpg-alert-box .btn-jrpg {
+  font-size: 8px;
+  padding: 6px 12px;
+}

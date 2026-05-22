@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crónicas de Aethoria - RPG 2D de Aventura Épica</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <!-- Overlay de tubo de rayos catódicos (CRT) retro -->
+  <div class="crt-overlay"></div>
+
+  <!-- Contenedor Principal del Juego -->
+  <div id="game-container">
+    
+    <!-- 1. PANTALLA DE INICIO -->
+    <div id="title-screen" class="screen active">
+      <div class="title-logo">
+        <h1>CRÓNICAS DE AETHORIA</h1>
+        <p>— Aventura Épica por Turnos 2D —</p>
+      </div>
+
+      <!-- Cristales elementales decorativos -->
+      <div class="crystals-container">
+        <div class="crystal-element" title="Cristal del Viento">🌀</div>
+        <div class="crystal-element" title="Cristal del Fuego">🔥</div>
+        <div class="crystal-element" title="Cristal de la Tierra">🌿</div>
+        <div class="crystal-element" title="Cristal del Agua">💧</div>
+      </div>
+
+      <div id="auth-panel" class="auth-panel" style="display: flex; flex-direction: column; align-items: center; background: var(--glass-bg); border: 2px solid var(--border-gold); border-radius: 6px; padding: 20px; box-shadow: 0 0 20px rgba(197, 168, 92, 0.3); z-index: 10;">
+        <div style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-gold); margin-bottom: 15px;">INGRESAR AL MUNDO</div>
+        <div class="form-group" style="margin-bottom: 12px; text-align: left; width: 280px;">
+          <label for="auth-username" style="display: block; font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--text-gray); margin-bottom: 6px;">USUARIO:</label>
+          <input type="text" id="auth-username" placeholder="Nombre de usuario..." style="width: 100%; background: rgba(5, 8, 22, 0.8); border: 2px solid var(--border-gold); border-radius: 4px; color: #fff; padding: 8px 10px; font-family: 'Outfit', sans-serif; font-size: 11px; outline: none; box-sizing: border-box;" autocomplete="off">
+        </div>
+        <div class="form-group" style="margin-bottom: 15px; text-align: left; width: 280px;">
+          <label for="auth-password" style="display: block; font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--text-gray); margin-bottom: 6px;">CONTRASEÑA:</label>
+          <input type="password" id="auth-password" placeholder="Contraseña..." style="width: 100%; background: rgba(5, 8, 22, 0.8); border: 2px solid var(--border-gold); border-radius: 4px; color: #fff; padding: 8px 10px; font-family: 'Outfit', sans-serif; font-size: 11px; outline: none; box-sizing: border-box;" autocomplete="off">
+        </div>
+        <div style="display: flex; gap: 10px; width: 280px; margin-bottom: 10px;">
+          <button id="btn-login" class="btn-jrpg" style="flex: 1; padding: 8px 12px; font-size: 8px; justify-content: center; text-align: center;"><span>INICIAR SESIÓN</span></button>
+          <button id="btn-register" class="btn-jrpg" style="flex: 1; padding: 8px 12px; font-size: 8px; justify-content: center; text-align: center;"><span>REGISTRARSE</span></button>
+        </div>
+        <button id="btn-credits" class="btn-jrpg" style="width: 280px; padding: 8px 12px; font-size: 8px; justify-content: center; text-align: center;"><span>VER CRÉDITOS</span></button>
+        <div id="auth-message" style="margin-top: 15px; color: #ff6b6b; font-size: 7px; font-family: 'Press Start 2P', monospace; max-width: 280px; line-height: 1.4; text-align: center; height: 10px;"></div>
+      </div>
+    </div>
+
+    <!-- 1.5. PANTALLA DE SELECCIÓN DE PERSONAJE -->
+    <div id="character-selection" class="screen">
+      <div class="selection-title">SELECCIONA A TU HÉROE</div>
+      <div id="char-slot-count" style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-gray); margin-bottom: 15px; text-align: center; letter-spacing: 1px;">Slots: 0 / 3</div>
+      
+      <div class="selection-content">
+        <div id="character-list" class="character-grid">
+          <!-- Tarjetas de personajes creados se generarán aquí -->
+        </div>
+      </div>
+      
+      <div class="selection-footer">
+        <button id="btn-play-character" class="btn-jrpg disabled" disabled><span>JUGAR</span><span>▶</span></button>
+        <button id="btn-create-new-hero" class="btn-jrpg"><span>NUEVO HÉROE</span><span>+</span></button>
+        <button id="btn-logout-selection" class="btn-jrpg"><span>CERRAR SESIÓN</span></button>
+      </div>
+    </div>
+
+    <!-- 2. PANTALLA DE CREACIÓN DE PERSONAJE -->
+    <div id="character-creation" class="screen">
+      <div class="creation-title">CREA A TU HÉROE</div>
+      
+      <div class="creation-grid">
+        <!-- Formulario e Inputs -->
+        <div class="creation-form">
+
+          <div class="form-group">
+            <label for="hero-name-input">Nombre de tu Héroe:</label>
+            <div class="input-container-row">
+              <input type="text" id="hero-name-input" placeholder="Nombre del héroe..." value="Cecil" autocomplete="off">
+              <button id="btn-suggest-hero" class="btn-jrpg btn-suggest" type="button" title="Sugerir nombre"><span>🎲</span></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Selecciona tu Clase:</label>
+            <div class="class-selector">
+              <div class="class-card selected" data-class="Guerrero">
+                <div class="class-icon">⚔️</div>
+                <div class="class-name">Guerrero</div>
+              </div>
+              <div class="class-card" data-class="Mago">
+                <div class="class-icon">🔮</div>
+                <div class="class-name">Mago</div>
+              </div>
+              <div class="class-card" data-class="Cazador">
+                <div class="class-icon">🏹</div>
+                <div class="class-name">Cazador</div>
+              </div>
+              <div class="class-card" data-class="Curandero">
+                <div class="class-icon">✨</div>
+                <div class="class-name">Curandero</div>
+              </div>
+              <div class="class-card" data-class="Pícaro">
+                <div class="class-icon">🗡️</div>
+                <div class="class-name">Pícaro</div>
+              </div>
+              <div class="class-card" data-class="Invocador">
+                <div class="class-icon">🌀</div>
+                <div class="class-name">Invocador</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista Previa de la Clase -->
+        <div id="class-preview" class="preview-panel">
+          <div class="preview-header">
+            <div id="preview-avatar" class="preview-sprite-container">
+              <canvas id="preview-sprite-canvas" width="48" height="48" style="image-rendering: pixelated;"></canvas>
+            </div>
+            <div class="preview-title">
+              <h2 id="preview-class-name">Guerrero</h2>
+              <p id="preview-class-role">Tanque Ofensivo</p>
+            </div>
+          </div>
+          <div class="preview-details">
+            <div class="preview-stats">
+              <h3>STATS INICIALES</h3>
+              <div id="preview-stats-list">
+                <!-- Stats generados dinámicamente -->
+              </div>
+            </div>
+            <div class="preview-skills">
+              <h3>HABILIDADES INICIALES</h3>
+              <div id="preview-skills-list">
+                <!-- Habilidades generadas dinámicamente -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="creation-footer">
+        <button id="btn-back-creation" class="btn-jrpg" style="display: none;"><span>◀ VOLVER</span></button>
+        <button id="btn-confirm-character" class="btn-jrpg"><span>EMPEZAR AVENTURA</span><span>▶</span></button>
+      </div>
+    </div>
+
+    <!-- 3. PANTALLA DE AVENTURA Y MAPA -->
+    <div id="adventure-screen" class="screen">
+      <div class="adventure-layout">
+        
+        <!-- Panel Lateral de Estado -->
+        <div class="side-panel">
+          <div class="side-panel-header">
+            <div class="hero-profile">
+              <div id="hero-avatar" class="hero-avatar">
+                <canvas id="hero-hud-canvas" width="32" height="32" style="image-rendering: pixelated;"></canvas>
+              </div>
+              <div class="hero-summary">
+                <h3 id="hero-name-display">Cecil</h3>
+                <p id="hero-class-level">Guerrero Nivel 1</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barras de HP/MP/XP -->
+          <div class="bar-container">
+            <div class="bar-label">
+              <span>HP</span>
+              <span id="hero-hp-text">100/100</span>
+            </div>
+            <div class="bar-bg">
+              <div id="hero-hp-bar" class="bar-fill hp" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="bar-container">
+            <div class="bar-label">
+              <span>MP</span>
+              <span id="hero-mp-text">30/30</span>
+            </div>
+            <div class="bar-bg">
+              <div id="hero-mp-bar" class="bar-fill mp" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="bar-container">
+            <div class="bar-label">
+              <span>EXP</span>
+              <span id="hero-xp-text">0/100</span>
+            </div>
+            <div class="bar-bg">
+              <div id="hero-xp-bar" class="bar-fill xp" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Controles Virtuales para Móvil / Accesibilidad -->
+          <div class="party-stats" style="margin-bottom: 12px; display: flex; flex-direction: column; align-items: center;">
+            <h4 style="align-self: flex-start; margin-bottom: 5px;">CONTROLES</h4>
+            <div class="virtual-controls" style="display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); gap: 5px;">
+              <div></div>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-up" style="padding: 0; justify-content: center; align-items: center; width: 40px; height: 40px; text-align: center;">▲</button>
+              <div></div>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-left" style="padding: 0; justify-content: center; align-items: center; width: 40px; height: 40px; text-align: center;">◀</button>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-action" style="padding: 0; justify-content: center; align-items: center; width: 40px; height: 40px; text-align: center; font-size: 8px; color: var(--text-gold);">OK</button>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-right" style="padding: 0; justify-content: center; align-items: center; width: 40px; height: 40px; text-align: center;">▶</button>
+              <div></div>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-down" style="padding: 0; justify-content: center; align-items: center; width: 40px; height: 40px; text-align: center;">▼</button>
+              <div></div>
+            </div>
+            <span style="font-size: 7px; color: var(--text-gray); margin-top: 5px;">O usa WASD / Flechas / Espacio</span>
+            <!-- Controles de Combate Virtuales -->
+            <div class="virtual-combat-controls" style="display: grid; grid-template-columns: repeat(2, 60px); gap: 8px; margin-top: 10px;">
+              <button class="btn-jrpg btn-ctrl" id="ctrl-attack" style="padding: 0; justify-content: center; align-items: center; width: 60px; height: 35px; text-align: center; font-size: 8px; border-color: #ff6b6b; background: rgba(255, 107, 107, 0.15); font-family: 'Press Start 2P', monospace;">ATQ</button>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-skill-1" style="padding: 0; justify-content: center; align-items: center; width: 60px; height: 35px; text-align: center; font-size: 8px; font-family: 'Press Start 2P', monospace;">H1</button>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-skill-2" style="padding: 0; justify-content: center; align-items: center; width: 60px; height: 35px; text-align: center; font-size: 8px; font-family: 'Press Start 2P', monospace;">H2</button>
+              <button class="btn-jrpg btn-ctrl" id="ctrl-skill-3" style="padding: 0; justify-content: center; align-items: center; width: 60px; height: 35px; text-align: center; font-size: 8px; font-family: 'Press Start 2P', monospace;">H3</button>
+            </div>
+          </div>
+
+          <!-- Stats del Personaje -->
+          <div class="party-stats">
+            <h4>ESTADÍSTICAS</h4>
+            <div id="hero-stats-display" class="stats-grid">
+              <!-- Rellenado por JS -->
+            </div>
+          </div>
+
+          <!-- Inventario y Equipo -->
+          <div class="party-stats">
+            <h4>EQUIPO</h4>
+            <div id="hero-gear-display" style="font-size: 11px; color: var(--text-gray); line-height: 1.4;">
+              <!-- Rellenado por JS -->
+            </div>
+          </div>
+
+          <div class="party-stats">
+            <h4>INVENTARIO</h4>
+            <div id="hero-inventory-display" style="font-size: 11px; color: var(--text-gray); line-height: 1.4;">
+              <!-- Rellenado por JS -->
+            </div>
+          </div>
+
+          <!-- Alineamiento Moral -->
+          <div class="moral-alignment-container">
+            <div class="alignment-title">ALINEACIÓN MORAL</div>
+            <div class="alignment-bars">
+              <div class="alignment-row">
+                <span style="color: #feca57;">Luz (Redención)</span>
+                <div class="alignment-bar-bg">
+                  <div id="moral-light-bar" class="alignment-bar-fill light"></div>
+                </div>
+              </div>
+              <div class="alignment-row">
+                <span style="color: #54a0ff;">Equilibrio</span>
+                <div class="alignment-bar-bg">
+                  <div id="moral-balance-bar" class="alignment-bar-fill balance"></div>
+                </div>
+              </div>
+              <div class="alignment-row">
+                <span style="color: #5f27cd;">Sombras (Oscuridad)</span>
+                <div class="alignment-bar-bg">
+                  <div id="moral-shadow-bar" class="alignment-bar-fill shadow"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón de Cambio de Personaje -->
+          <div style="margin-top: 15px; width: 100%; text-align: center; box-sizing: border-box; padding: 0 10px;">
+            <button id="btn-change-character" class="btn-jrpg" style="width: 100%; padding: 8px 12px; font-size: 8px; justify-content: center; text-align: center; border-color: var(--border-gold); background: rgba(197, 168, 92, 0.15); box-shadow: 0 0 10px rgba(197, 168, 92, 0.1);">
+              <span style="color: var(--text-gold); font-family: 'Press Start 2P', monospace;">CAMBIAR PERSONAJE</span>
+            </button>
+          </div>
+
+          <!-- Botón de Desconexión -->
+          <div style="margin-top: 15px; width: 100%; text-align: center; box-sizing: border-box; padding: 0 10px;">
+            <button id="btn-logout" class="btn-jrpg" style="width: 100%; padding: 8px 12px; font-size: 8px; justify-content: center; text-align: center; border-color: #ff6b6b; background: rgba(255, 107, 107, 0.15); box-shadow: 0 0 10px rgba(255, 107, 107, 0.1);">
+              <span style="color: #ff6b6b; font-family: 'Press Start 2P', monospace;">CERRAR SESIÓN</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenido de Aventura: Consola Narrativa superior, Mapa Canvas inferior -->
+        <div class="main-adventure">
+          <!-- Consola Narrativa Clásica JRPG -->
+          <div class="narrative-console">
+            <div id="adventure-narrative-text" class="narrative-text">
+              <!-- Textos cinematográficos de la historia -->
+            </div>
+            <div id="adventure-decision-options" class="decision-options">
+              <!-- Opciones de decisión moral o exploración -->
+            </div>
+            <div id="narrative-next-indicator" class="dialog-indicator" style="display: none;">Siguiente ▼</div>
+          </div>
+
+          <!-- Mapa 2D Explorable -->
+          <div class="map-container">
+            <div class="map-header" style="display: flex; justify-content: space-between;">
+              <span>ZONA EXPLORABLE (40x40 UNIDADES - ESTILO RETRO)</span>
+              <span id="region-title" style="color: var(--text-gold);">Picos de Kaldrim</span>
+            </div>
+            <div style="flex-grow: 1; display: flex; justify-content: center; align-items: center; background: #000; overflow: hidden; position: relative; width: 100%; height: 100%;">
+              <!-- Canvas del Mapa -->
+              <canvas id="map-canvas" width="560" height="560" style="border: 2px solid var(--border-gold); box-shadow: 0 0 20px rgba(197, 168, 92, 0.25); image-rendering: pixelated; width: 100%; height: 100%; max-width: 560px; max-height: 560px; object-fit: contain;"></canvas>
+              
+              <!-- Combat Log Panel Overlay -->
+              <div id="combat-log-panel" style="position: absolute; bottom: 120px; left: 5px; width: 220px; height: 110px; background: rgba(53, 11, 11, 0.75); border: 2px solid #ef4444; border-radius: 4px; display: flex; flex-direction: column; z-index: 10; pointer-events: auto; text-align: left;">
+                <div id="combat-log-messages" style="flex-grow: 1; overflow-y: auto; padding: 5px; font-family: 'Outfit', sans-serif; font-size: 10px; line-height: 1.3; color: #fff; text-shadow: 1px 1px 1px #000;">
+                  <div style="color: #f87171; font-family: 'Press Start 2P', monospace; font-size: 6px; margin-bottom: 4px;">═══ BITÁCORA DE COMBATE ═══</div>
+                </div>
+              </div>
+
+              <!-- Chat Panel Overlay -->
+              <div id="game-chat-panel" style="position: absolute; bottom: 5px; left: 5px; width: 220px; height: 110px; background: rgba(11, 20, 53, 0.75); border: 2px solid var(--border-gold); border-radius: 4px; display: flex; flex-direction: column; z-index: 10; pointer-events: auto; text-align: left;">
+                <div id="chat-messages-container" style="flex-grow: 1; overflow-y: auto; padding: 5px; font-family: 'Outfit', sans-serif; font-size: 10px; line-height: 1.3; color: #fff; text-shadow: 1px 1px 1px #000;">
+                  <div style="color: var(--text-gold); font-family: 'Press Start 2P', monospace; font-size: 6px; margin-bottom: 4px;">═══ CHAT REGIONAL ═══</div>
+                </div>
+                <input type="text" id="chat-input" placeholder="Presiona Enter para chatear..." style="width: 100%; height: 22px; background: rgba(0, 0, 0, 0.6); border: none; border-top: 1px solid var(--border-gold); color: #fff; padding: 2px 8px; font-family: 'Outfit', sans-serif; font-size: 10px; outline: none; box-sizing: border-box;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 4. PANTALLA DE COMBATE -->
+    <div id="combat-screen" class="screen">
+      <!-- Arena de Batalla -->
+      <div class="battle-arena">
+        <!-- Lado Enemigos (Izquierda) -->
+        <div id="enemy-battle-side" class="battle-side">
+          <!-- Generado dinámicamente con Canvas de Pixel Art -->
+        </div>
+
+        <!-- Centro: Tabla de Estados ASCII y Mensajes rápidos -->
+        <div class="battle-center">
+          <div id="ascii-status-table" class="ascii-battle-status">
+            <!-- Tabla ASCII en formato exacto -->
+          </div>
+          <div id="combat-logs-console" class="battle-logs-console">
+            <!-- Logs históricos de la batalla -->
+          </div>
+        </div>
+
+        <!-- Lado Héroe (Derecha) -->
+        <div id="hero-battle-side" class="battle-side">
+          <!-- Generado dinámicamente con Canvas de Pixel Art -->
+        </div>
+      </div>
+
+      <!-- HUD de Control e Interfaz de Comandos -->
+      <div class="combat-hud-panel">
+        <!-- Menú Principal de Acciones -->
+        <div class="combat-command-menu">
+          <h4>COMANDOS</h4>
+          <button id="btn-combat-attack" class="btn-command" data-option="1">⚔️ [1] Atacar</button>
+          <button id="btn-combat-skill" class="btn-command" data-option="2">🔮 [2] Habilidad</button>
+          <button id="btn-combat-item" class="btn-command" data-option="3">🎒 [3] Ítem</button>
+          <button id="btn-combat-defend" class="btn-command" data-option="4">🛡️ [4] Defender</button>
+          <button id="btn-combat-run" class="btn-command" data-option="5">🏃 [5] Huir</button>
+        </div>
+
+        <!-- Menú Secundario de Acciones (Habilidades / Ítems) -->
+        <div id="combat-submenu-panel" class="sub-menu-panel" style="visibility: hidden;">
+          <h4 id="submenu-title">SELECCIONAR</h4>
+          <div id="submenu-grid" class="skills-grid">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Barra ATB y Estado del Turno -->
+        <div class="combat-atb-status">
+          <div class="bar-container">
+            <div class="bar-label">
+              <span>TURNO ACTIVO</span>
+            </div>
+            <div class="bar-bg" style="height: 15px;">
+              <div id="combat-atb-bar" class="bar-fill" style="width: 100%; background-color: var(--atb-color); box-shadow: 0 0 10px var(--atb-color);"></div>
+            </div>
+          </div>
+          <div id="turn-indicator-text" style="font-family: 'Press Start 2P', monospace; font-size: 7px; margin-top: 10px; color: var(--text-gold); text-align: center;">
+            TURNO DEL JUGADOR
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. MODAL DE LEVEL UP / SUBIDA DE NIVEL -->
+    <div id="level-up-modal" class="level-up-modal" style="display: none;">
+      <div class="level-up-box">
+        <h2 id="levelup-title">¡SUBIDA DE NIVEL!</h2>
+        <p id="levelup-desc">¡Felicidades! Tu héroe ha subido de nivel. HP +10%, MP +8%. Elige una estadística para aumentar en +5:</p>
+        <div class="level-up-stats-choices">
+          <button class="btn-stat-choice" data-stat="ATK"><span>ATAQUE (ATK)</span><span id="levelup-atk-bonus">+5</span></button>
+          <button class="btn-stat-choice" data-stat="DEF"><span>DEFENSA (DEF)</span><span id="levelup-def-bonus">+5</span></button>
+          <button class="btn-stat-choice" data-stat="MAG"><span>MAGIA (MAG)</span><span id="levelup-mag-bonus">+5</span></button>
+          <button class="btn-stat-choice" data-stat="SPD"><span>VELOCIDAD (SPD)</span><span id="levelup-spd-bonus">+5</span></button>
+          <button class="btn-stat-choice" data-stat="LCK"><span>SUERTE (LCK)</span><span id="levelup-lck-bonus">+5</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.5. MODAL DE CONFIRMACIÓN DE ELIMINACIÓN DE PERSONAJE -->
+    <div id="delete-confirm-modal" class="level-up-modal" style="display: none;">
+      <div class="level-up-box" style="animation: none; max-width: 460px; width: 90%;">
+        <h2 style="color: #ff6b6b; font-size: 14px;">¿ELIMINAR HÉROE?</h2>
+        <p id="delete-modal-desc" style="font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--text-white); margin-bottom: 20px; line-height: 1.5; text-align: center;"></p>
+        
+        <div style="background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(197, 168, 92, 0.3); padding: 12px; border-radius: 4px; margin-bottom: 20px; display: inline-block;">
+          <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-gray); display: block; margin-bottom: 6px;">CAPTCHA DE CONFIRMACIÓN:</span>
+          <span id="delete-captcha-code" style="font-family: 'Press Start 2P', monospace; font-size: 18px; color: var(--text-gold); letter-spacing: 4px; font-weight: bold;">XXXXX</span>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 20px;">
+          <input type="text" id="delete-captcha-input" placeholder="Escribe el captcha aquí..." autocomplete="off" style="text-align: center; font-family: 'Press Start 2P', monospace; font-size: 10px; letter-spacing: 2px; width: 85%; max-width: 320px; display: block; margin: 0 auto; padding: 10px; text-transform: uppercase;">
+          <div id="delete-modal-error" style="color: #ff6b6b; font-family: 'Press Start 2P', monospace; font-size: 8px; margin-top: 10px; display: none;">¡CAPTCHA INCORRECTO!</div>
+        </div>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; width: 100%;">
+          <button id="btn-delete-cancel" class="btn-jrpg" style="flex: 1; max-width: 140px; justify-content: center;"><span>CANCELAR</span></button>
+          <button id="btn-delete-confirm" class="btn-jrpg danger" style="flex: 1; max-width: 140px; justify-content: center;"><span>ELIMINAR</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.6. MODAL DE ALERT GENÉRICO JRPG -->
+    <div id="jrpg-alert-modal" class="level-up-modal" style="display: none;">
+      <div id="jrpg-alert-box" class="level-up-box">
+        <h2 id="jrpg-alert-title">AVISO</h2>
+        <p id="jrpg-alert-message"></p>
+        <div style="display: flex; justify-content: center; width: 100%;">
+          <button id="btn-jrpg-alert-ok" class="btn-jrpg" style="flex: 1; max-width: 140px; justify-content: center;">
+            <span>ACEPTAR</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. PANTALLA DE FIN DE JUEGO (ENDINGS / GAME OVER) -->
+    <div id="ending-screen" class="screen">
+      <div class="ending-content">
+        <h2 id="ending-title" class="ending-title">EL VELO DEL ABISMO</h2>
+        <p id="ending-text" class="ending-text">
+          Texto cinemático del final del juego que se adapta según el alineamiento moral y las decisiones tomadas por el jugador.
+        </p>
+        <button id="btn-restart-game" class="btn-jrpg" style="margin: 0 auto;"><span>REINICIAR AVENTURA</span><span>▶</span></button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
