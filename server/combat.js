@@ -207,6 +207,14 @@ function getPlayerDef(player) {
   return val;
 }
 
+function getPlayerSpd(player) {
+  let val = player.spd || 10;
+  if (player.tempBuffs && player.tempBuffs.spd && Date.now() < player.tempBuffs.spd.expires) {
+    val += player.tempBuffs.spd.val;
+  }
+  return val;
+}
+
 async function updateMonstersTick(activePlayers, io) {
   const now = Date.now();
   
@@ -389,6 +397,12 @@ async function handlePlayerDeath(player, io) {
 
 async function actionAttack(player, activePlayers, io) {
   if (player.hp <= 0) return;
+  
+  const spd = getPlayerSpd(player);
+  const cooldown = Math.max(200, Math.round(1000 / (0.5 + (spd / 10))));
+  const now = Date.now();
+  if (now - (player.lastAttackTime || 0) < cooldown) return;
+  player.lastAttackTime = now;
   
   let tx = player.x;
   let ty = player.y;
