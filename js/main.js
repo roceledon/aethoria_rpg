@@ -263,6 +263,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // CONTROLES DE DIRECCIÓN Y KEYBOARD LISTENERS
+  let lastAttackTime = 0;
+  function tryAttack() {
+    const spd = GameState.stats.SPD || 10;
+    const cooldown = Math.max(200, Math.round(1000 / (0.5 + (spd / 10))));
+    const now = Date.now();
+    if (now - lastAttackTime < cooldown) return;
+    lastAttackTime = now;
+
+    socket.emit('action_attack');
+    // Animación visual de ataque
+    const dir = TileMapEngine.playerDir;
+    const tx = TileMapEngine.playerX + (dir === 'right' ? 1 : dir === 'left' ? -1 : 0);
+    const ty = TileMapEngine.playerY + (dir === 'down' ? 1 : dir === 'up' ? -1 : 0);
+    TileMapEngine.addAttackArc(tx, ty, dir);
+    // Sonido chiptune de espada
+    AudioSynth.playTone(440, 'square', 0.15, 0.06);
+    AudioSynth.playTone(220, 'sawtooth', 0.10, 0.04);
+  }
+
   window.addEventListener('keydown', (e) => {
     const adventureActive = document.getElementById('adventure-screen')?.classList.contains('active');
     if (!adventureActive) return;
@@ -314,17 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
         TileMapEngine.interact();
         break;
       case ' ':
-        socket.emit('action_attack');
-        // Animación visual de ataque
-        {
-          const dir = TileMapEngine.playerDir;
-          const tx = TileMapEngine.playerX + (dir === 'right' ? 1 : dir === 'left' ? -1 : 0);
-          const ty = TileMapEngine.playerY + (dir === 'down' ? 1 : dir === 'up' ? -1 : 0);
-          TileMapEngine.addAttackArc(tx, ty, dir);
-          // Sonido chiptune de espada
-          AudioSynth.playTone(440, 'square', 0.15, 0.06);
-          AudioSynth.playTone(220, 'sawtooth', 0.10, 0.04);
-        }
+        tryAttack();
         break;
       case '1':
         socket.emit('action_skill', { skillIndex: 0 });
@@ -371,13 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const ctrlAttack = document.getElementById('ctrl-attack');
   if (ctrlAttack) {
     ctrlAttack.onclick = () => {
-      socket.emit('action_attack');
-      // Disparar animación de ataque local
-      TileMapEngine.addAttackArc(TileMapEngine.playerX + (TileMapEngine.playerDir === 'right' ? 1 : TileMapEngine.playerDir === 'left' ? -1 : 0),
-        TileMapEngine.playerY + (TileMapEngine.playerDir === 'down' ? 1 : TileMapEngine.playerDir === 'up' ? -1 : 0),
-        TileMapEngine.playerDir);
-      AudioSynth.playTone(440, 'square', 0.15, 0.06);
-      AudioSynth.playTone(220, 'sawtooth', 0.10, 0.04);
+      tryAttack();
     };
   }
   const ctrlSkill1 = document.getElementById('ctrl-skill-1');
